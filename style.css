@@ -1,0 +1,425 @@
+:root {
+  --bg-deep: #07090e;
+  --bg-plum: #120d16;
+  --pink-soft: #f8bbd0;
+  --pink-glow: #f48fb1;
+  --gold-glow: #ffd54f;
+  --text-primary: #fdf6f8;
+  --text-muted: rgba(248, 187, 208, 0.78);
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--bg-plum) 0%, var(--bg-deep) 74%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* =========================================================
+   Tam Ekran Sahne Canvas
+   ========================================================= */
+#sceneCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* =========================================================
+   Sağ Üst Minimal Ses Açma/Kapama İkonu
+   ========================================================= */
+.audio-btn {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 18px));
+  right: max(18px, env(safe-area-inset-right, 18px));
+  z-index: 30;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 187, 208, 0.22);
+  background: rgba(12, 10, 18, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--pink-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: opacity 0.6s ease, transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.audio-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.audio-btn .icon-sound-off {
+  display: none;
+}
+
+.audio-btn.is-muted .icon-sound-on {
+  display: none;
+}
+
+.audio-btn.is-muted .icon-sound-off {
+  display: block;
+  color: rgba(248, 187, 208, 0.55);
+}
+
+.audio-btn:active {
+  transform: scale(0.92);
+}
+
+.audio-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   1. Giriş Ekranı (Perde)
+   ========================================================= */
+.intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(24, 15, 30, 0.92) 0%, rgba(7, 9, 14, 0.98) 72%);
+  transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.15s ease;
+}
+
+.intro-curtain.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+  transform: translateY(-10px);
+}
+
+/* Parlayan Pembe-Altın Işık Küresi */
+.orb-wrapper {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+}
+
+.orb-halo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(244, 143, 177, 0.36) 0%,
+    rgba(255, 213, 79, 0.16) 42%,
+    rgba(244, 143, 177, 0) 72%
+  );
+  filter: blur(10px);
+  animation: orbPulse 3.6s ease-in-out infinite;
+}
+
+.orb-core {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 35%,
+    #fff7e6 0%,
+    #ffd54f 34%,
+    #f48fb1 75%,
+    rgba(244, 143, 177, 0.35) 100%
+  );
+  box-shadow:
+    0 0 24px rgba(244, 143, 177, 0.65),
+    0 0 54px rgba(255, 213, 79, 0.32);
+  animation: orbFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.04);
+  }
+}
+
+.intro-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.38rem, 4.8vw, 1.75rem);
+  letter-spacing: 0.02em;
+  color: rgba(253, 246, 248, 0.92);
+  text-shadow: 0 0 22px rgba(244, 143, 177, 0.28);
+}
+
+.touch-btn {
+  position: relative;
+  padding: 13px 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 213, 79, 0.38);
+  background: linear-gradient(135deg, rgba(244, 143, 177, 0.16), rgba(255, 213, 79, 0.08));
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 24px rgba(244, 143, 177, 0.2),
+    inset 0 0 12px rgba(255, 213, 79, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.touch-btn:hover {
+  border-color: rgba(255, 213, 79, 0.65);
+  box-shadow: 0 0 30px rgba(244, 143, 177, 0.35);
+}
+
+.touch-btn:active {
+  transform: scale(0.95);
+}
+
+/* =========================================================
+   3. Alt Kısım: "Notu Oku" Butonu
+   ========================================================= */
+.note-trigger-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, calc(env(safe-area-inset-bottom, 16px) + 18px));
+  transform: translateX(-50%) translateY(0);
+  z-index: 15;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.note-trigger-wrap.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(18px);
+  pointer-events: none;
+}
+
+.note-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 187, 208, 0.34);
+  background: rgba(18, 13, 22, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--pink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow:
+    0 6px 28px rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(244, 143, 177, 0.22);
+  animation: gentleBtnGlow 3.2s ease-in-out infinite;
+  transition: transform 0.2s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.note-trigger-btn:active {
+  transform: scale(0.95);
+}
+
+.envelope-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--gold-glow);
+}
+
+@keyframes gentleBtnGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 28px rgba(0, 0, 0, 0.45),
+      0 0 18px rgba(244, 143, 177, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 6px 28px rgba(0, 0, 0, 0.45),
+      0 0 30px rgba(244, 143, 177, 0.36),
+      0 0 12px rgba(255, 213, 79, 0.16);
+  }
+}
+
+/* =========================================================
+   Tekil Kutlama Notu Kartı (Buzlu Cam)
+   ========================================================= */
+.note-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top, 20px)) 20px max(20px, env(safe-area-inset-bottom, 20px));
+  background: rgba(5, 6, 10, 0.56);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+}
+
+.note-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.note-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  min-height: 220px;
+  max-height: 76dvh;
+  overflow-y: auto;
+  padding: 36px 28px 34px;
+  border-radius: 22px;
+  background: linear-gradient(
+    155deg,
+    rgba(28, 19, 34, 0.68) 0%,
+    rgba(12, 11, 18, 0.76) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 213, 79, 0.28);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(244, 143, 177, 0.14),
+    inset 0 0 0 1px rgba(248, 187, 208, 0.12);
+  transform: translateY(16px) scale(0.96);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.note-overlay.is-open .note-card {
+  transform: translateY(0) scale(1);
+}
+
+.note-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 187, 208, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(248, 187, 208, 0.78);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.note-close-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.note-close-btn:active {
+  transform: scale(0.9);
+}
+
+.note-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ornament-line {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 213, 79, 0.55), transparent);
+}
+
+.ornament-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold-glow);
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.8);
+}
+
+.note-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 5.2vw, 1.85rem);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--pink-soft);
+  margin-bottom: 14px;
+  text-shadow: 0 0 20px rgba(244, 143, 177, 0.22);
+}
+
+.note-title:empty {
+  display: none;
+}
+
+.note-text {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.12rem, 4.1vw, 1.28rem);
+  line-height: 1.68;
+  text-align: center;
+  color: rgba(253, 246, 248, 0.92);
+  white-space: pre-line;
+}
+
+.note-text:empty {
+  min-height: 72px;
+}
